@@ -22,6 +22,7 @@ app.use(cors({
 app.use("/api/auth",authRouter)
 app.use("/api/user",userRouter)
 
+
 app.get("/",async (req,res)=>{
     console.log("lasdfa")
     let prompt=req.query.prompt

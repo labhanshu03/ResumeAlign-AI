@@ -1,6 +1,6 @@
 import User from "../models/usermodel.js"
 import uploadOnCloudinary from "../config/cloudinary.js"
-import geminiResponse from "../gemini.js"
+import geminiResponse, { optimizeResumeWithGemini } from "../gemini.js"
 import moment from "moment/moment.js"
 import { response } from "express"
 
@@ -118,8 +118,47 @@ export const askToAssistant=async(req,res)=>{
 
 
          }
-     
+
     }catch(error){
 res.status(500).json({response:"ask assistant error"})
+    }
+}
+
+export const optimizeResume = async (req, res) => {
+    try {
+        const { jobDescription, resume } = req.body;
+
+        if (!jobDescription || !resume) {
+            return res.status(400).json({
+                message: "Both job description and resume are required"
+            });
+        }
+
+        console.log("Resume optimization request received");
+
+        const result = await optimizeResumeWithGemini(jobDescription, resume);
+        console.log("Gemini response received:", result);
+
+        // Parse the JSON response from Gemini (now returns valid JSON directly)
+        let gemResult;
+        try {
+            gemResult = JSON.parse(result);
+        } catch (parseError) {
+            console.error("JSON parse error:", parseError);
+            return res.status(400).json({
+                message: "Failed to parse Gemini response"
+            });
+        }
+
+        return res.status(200).json({
+            optimizedResume: gemResult.optimizedResume,
+            questions: gemResult.questions
+        });
+
+    } catch (error) {
+        console.error("Error in optimizeResume:", error);
+        return res.status(500).json({
+            message: "Error optimizing resume"
+        });
     }
 }

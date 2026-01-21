@@ -46,7 +46,6 @@ now your userInput- ${command}
 `;
 
 
-
           const result=await axios.post(apiUrl,{ 
             "contents": [
       {
@@ -58,12 +57,129 @@ now your userInput- ${command}
       }
     ]})
 
+    const result1=await axios.post()
+
     console.log(result.data.candidates[0].content.parts[0].text+" this is the result in gemini.js")
     return result.data.candidates[0].content.parts[0].text
     
 
     }catch(error){
            console.log(error)
+    }
+}
+
+// Optimize resume content only
+export const optimizeResumeContent = async (jobDescription, resume) => {
+    try {
+        const apiUrl = process.env.GEMINI_API_KEY;
+        const prompt = `Context: I am providing: 1) My current resume in Overleaf (LaTeX) code 2) A target Job Description (JD) Your task is to optimize my resume for ATS .You are an expert resume optimizer. Return ONLY the complete LaTeX code. you can take maximum of 1 minute 15 seconds to do it
+
+Requirements:
+- make sure the ats score is above 70%
+- Incorporate job-specific keywords, skills, tech words naturally, along with all the keywords
+- Use industry-standard terminology
+- You can't add to number of lines in the resume
+- Concise, impact-focused bullets
+- if some word mean the same but written differently change them to the ones in the jd naturally
+- Align resume language with the JD using ATS-friendly keywords - Prefer integration, backend, API,server side scripting  and workflow wording when relevant 
+- Update position title  if specified in job description exactly
+
+Return the complete, valid Overleaf LaTeX code.
+
+Job: ${jobDescription}
+Resume: ${resume}`;
+
+        const result = await axios.post(apiUrl, {
+            "contents": [{
+                "parts": [{"text": prompt}]
+            }]
+        });
+
+        const response = result.data.candidates[0].content.parts[0].text;
+        console.log("Resume raw response length:", response.length);
+
+        // Clean up the response - remove any markdown code blocks if present
+        let cleanedResponse = response;
+        if (response.includes('```')) {
+            const codeBlockMatch = response.match(/```[\s\S]*?\n([\s\S]*?)\n```/);
+            if (codeBlockMatch) {
+                cleanedResponse = codeBlockMatch[1];
+            }
+        }
+
+        return cleanedResponse.trim();
+    } catch (error) {
+        console.log("Error in optimizeResumeContent:", error);
+        throw error;
+    }
+};
+
+// Generate interview questions only
+export const generateInterviewQuestions = async (jobDescription, resume) => {
+    try {
+        const apiUrl = process.env.GEMINI_API_KEY;
+        const prompt = `Generate 3-4 interview questions and brief answers based on this job and resume.
+
+Return ONLY a JSON array in this exact format:
+[{"question": "Question text", "answer": "Detailed answer (2-4 paragraphs)"}]
+
+Focus on behavioral/situational questions. Use actual resume experience only.
+
+Job: ${jobDescription.substring(0, 1500)}
+Resume: ${resume.substring(0, 2000)}`;
+
+        const result = await axios.post(apiUrl, {
+            "contents": [{
+                "parts": [{"text": prompt}]
+            }]
+        });
+
+        const response = result.data.candidates[0].content.parts[0].text;
+        console.log("Questions raw response:", response);
+
+        // Try to extract JSON from the response
+        let questions;
+        try {
+            // First try direct parsing
+            questions = JSON.parse(response);
+        } catch (parseError) {
+            // If direct parsing fails, try to extract JSON from text
+            const jsonMatch = response.match(/\[[\s\S]*\]/);
+            if (jsonMatch) {
+                questions = JSON.parse(jsonMatch[0]);
+            } else {
+                throw new Error("Could not parse questions JSON from response");
+            }
+        }
+
+        return questions;
+    } catch (error) {
+        console.log("Error in generateInterviewQuestions:", error);
+        throw error;
+    }
+};
+
+// Main function that orchestrates both calls
+export const optimizeResumeWithGemini = async (jobDescription, resume) => {
+    try {
+        console.log("Starting parallel processing...");
+
+        // Run both API calls in parallel
+        const [optimizedResume, questions] = await Promise.all([
+            optimizeResumeContent(jobDescription, resume),
+            generateInterviewQuestions(jobDescription, resume)
+        ]);
+
+        console.log("Parallel processing completed");
+
+        return JSON.stringify({
+            optimizedResume: optimizedResume.trim(),
+            questions: questions
+        });
+
+    } catch (error) {
+        console.log("Error in optimizeResumeWithGemini:", error);
+        throw error;
     }
 }
 

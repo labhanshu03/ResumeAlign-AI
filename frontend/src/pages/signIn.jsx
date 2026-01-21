@@ -43,7 +43,7 @@ function signIn() {
   return (
     <div className='w-full h-[100vh] bg-cover flex justify-center items-center' style={{backgroundImage:`url(${bg})`}} >
         <form onSubmit={handleSignIn} className='w-[90%] h-[600px] max-w-[500px] bg-[#00000069] backdrop-blur shadow-lg shadow-black flex flex-col items-center justify-center gap-[20px]'>
-            <h1 className='text-white text-[30px] font-semibold'>Sign In to<span className='text-blue-400'>Virtual Assistant</span></h1>
+            <h1 className='text-white text-[30px] font-semibold'>Sign In to<span className='text-blue-400'>Resume Optimizer</span></h1>
 
 <input type="email" value={email} onChange={(e)=>{ setEmail(e.target.value)}}  placeholder='Email' className='w-full h-[60px] outline-none border-2 border-white bg-transparent text-white placeholder-gray-300 px-[20px] py-[10px] rounded-full text-[18px]'/>
  

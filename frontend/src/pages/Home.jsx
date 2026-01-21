@@ -53,7 +53,6 @@ function Home() {
   }
   
 
-
   const speak1=(text)=>{
     const greeting=new SpeechSynthesisUtterance(text)
     greeting.lang="hi-IN"
@@ -72,7 +71,6 @@ function Home() {
       utterance.voice=hindiVoice
     }
         isSpeakingRef.current=true
-
          utterance.onend=()=>{
           setAiText("");
       isSpeakingRef.current=false
@@ -91,7 +89,7 @@ function Home() {
  
 
    
-  
+
   
 
   const handlecommand=(data)=>{
@@ -143,7 +141,7 @@ function Home() {
           const recognition=new SpeechRecognition()
           recognition.continuous=true
           recognition.lang="en-US"
-          recognition.interimResults = false;
+          recognition.interimResults = false;   // no partial results
 
           recognitionRef.current=recognition
           let isMounted=true
@@ -163,7 +161,7 @@ function Home() {
           },1000)
 
           recognition.onstart=()=>{
-            isRecognizingRef.current=true
+            isRecognizingRef.current=true   
             setListening(true)
           }
           
@@ -250,10 +248,12 @@ function Home() {
   <div className='w-full h-[100vh] bg-gradient-to-t from-[black] to-[#02023d] flex justify-center items-center flex-col  gap-[15px] overflow-hidden max-w-screen'>
     <CgMenuRight onClick={()=>setHam(true)}  className='lg:hidden text-white absolute top-[20px] right-[20px] w-[25px] h-[25px] ' />
    
+
     <div className={`fixed lg:hidden top-0 w-full h-full bg-[#00000053] backdrop-blur-lg p-[20px] flex flex-col gap-[20px] items-start ${ham?"translate-x-0":"translate-x-full"} transition-transform`}>
  <RxCross1  onClick={()=>setHam(false)} className=' text-white absolute top-[20px] right-[20px] w-[25px] h-[25px] ' />
     <button className='min-w-[150px]  h-[60px] text-black font-semibold bg-white rounded-full text-[19px] cursor-pointer ' onClick={handleLogOut}>Log Out</button>
     <button className='min-w-[150px] h-[60px]  text-black font-semibold bg-white rounded-full text-[19px]   px-[20px] py-[10px] cursor-pointer ' onClick={()=>navigate("/customize")} >Customize your Assistant</button>
+    <button className='min-w-[150px] h-[60px]  text-black font-semibold bg-white rounded-full text-[19px]   px-[20px] py-[10px] cursor-pointer ' onClick={()=>navigate("/resume-optimization")} >Resume Optimization</button>
   <div className='w-full h-[2px] bg-gray-400'></div>
 
   <h1 className='text-white font-semibold text-[19px]'>History</h1>
@@ -267,6 +267,7 @@ function Home() {
     </div>
     <button className='min-w-[150px] h-[60px] text-black font-semibold bg-white rounded-full text-[19px] absolute hidden lg:block top-[20px] right-[20px] cursor-pointer' onClick={handleLogOut}>Log Out</button>
     <button className='min-w-[150px] h-[60px] text-black font-semibold bg-white rounded-full text-[19px] absolute hidden lg:block top-[100px] right-[20px] px-[20px] py-[10px] cursor-pointer' onClick={()=>navigate("/customize")} >Customize your Assistant</button>
+    <button className='min-w-[150px] h-[60px] text-black font-semibold bg-white rounded-full text-[19px] absolute hidden lg:block top-[180px] right-[20px] px-[20px] py-[10px] cursor-pointer' onClick={()=>navigate("/resume-optimization")} >Resume Optimization</button>
 
 
      <div className='w-[300px] h-[400px] flex justify-center items-center overflow-hidden rounded-4xl shadow-lg'>
